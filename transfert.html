@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <!-- Métadonnées, feuilles de style et polices communes aux pages secondaires. -->
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="CSS/button-refresh.css">
+    <link rel="stylesheet" href="CSS/unified-pages.css">
+    <link rel="stylesheet" href="CSS/transfert.css">
+    <title>Pathfile - Attenna.net</title>
+    <link rel="icon" href="pictures/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="pictures/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="pictures/favicon-192.png">
+    <link rel="apple-touch-icon" href="pictures/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body class="site-page transfer-page">
+<canvas id="fft-ocean-background" class="ocean-background" aria-hidden="true"></canvas>
+<!-- En-tête commun : accès au site, au transfert, à WireGuard, au profil et au dépôt. -->
+<header>
+    <div class="header-left">
+        <a href="https://attenna.net">
+            <img src="pictures/icon.png" alt="Attenna" id="icon">
+        </a>
+    </div>
+    <div class="header-right">
+        <a href="transfert.html" class="vpn-circle transfer-circle" aria-label="Transfert de fichiers" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="transfer-icon-up" d="M8 20V5M4 9l4-4 4 4"></path>
+                <path class="transfer-icon-down" d="M16 4v15M12 15l4 4 4-4"></path>
+            </svg>
+        </a>
+        <a href="wg.html" class="vpn-circle" aria-label="VPN">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="vpn-icon-plug vpn-icon-lower" d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z"></path>
+                <path class="vpn-icon-plug vpn-icon-upper" d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z"></path>
+                <path class="vpn-icon-plug vpn-icon-lower" d="M3 21l2.5 -2.5"></path>
+                <path class="vpn-icon-plug vpn-icon-upper" d="M18.5 5.5l2.5 -2.5"></path>
+                <path class="vpn-icon-plug vpn-icon-lower vpn-icon-leg" d="M10 11l-2 2"></path>
+                <path class="vpn-icon-plug vpn-icon-lower vpn-icon-leg" d="M13 14l-2 2"></path>
+            </svg>
+        </a>
+        <a href="HTML/Matthieu.html" aria-label="Mon profil">
+            <div class="circle">
+                <img src="pictures/Matthieu.gif" class="gif" alt=""/>
+                <img src="pictures/avatar.png" class="avatar" alt=""/>
+            </div>
+        </a>
+        <a href="https://github.com/matthieuleconte1/SAE14-Site" target="_blank">
+            <img src="pictures/github-white-icon.webp" alt="GitHub" id="github-logo">
+        </a>
+    </div>
+</header>
+
+<main class="page-main transfer-layout">
+    <section class="page-hero">
+        <h1>Pathfile</h1>
+    </section>
+
+    <!-- Bascule Envoyer / Recevoir. -->
+    <div class="transfer-switch" role="tablist" aria-label="Mode">
+        <button type="button" role="tab" id="tab-send" aria-controls="panel-send" aria-selected="true" data-mode="send">Envoyer</button>
+        <button type="button" role="tab" id="tab-receive" aria-controls="panel-receive" aria-selected="false" data-mode="receive">Recevoir</button>
+        <span class="transfer-switch-thumb" aria-hidden="true"></span>
+    </div>
+
+    <!-- ENVOYER ------------------------------------------------------------>
+    <section class="transfer-card" id="panel-send" role="tabpanel" aria-labelledby="tab-send">
+        <div class="send-compose" data-step="compose">
+            <div class="transfer-columns">
+                <div class="transfer-col">
+                    <h2 class="transfer-step"><span>1</span>Fichiers</h2>
+                    <label class="dropzone" id="dropzone">
+                        <input type="file" id="file-input" multiple>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg>
+                        <span class="dropzone-title">Déposez vos fichiers</span>
+                        <span class="dropzone-hint">ou cliquez pour choisir · 20 Go max</span>
+                    </label>
+                    <ul class="file-list" id="file-list" aria-live="polite"></ul>
+                </div>
+
+                <div class="transfer-col">
+                    <h2 class="transfer-step"><span>2</span>Code à 4 chiffres</h2>
+                    <div class="code-entry" id="send-code" data-label="Code d'envoi"></div>
+                    <button type="button" class="text-button" id="random-code">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg>
+                        Code au hasard
+                    </button>
+                </div>
+            </div>
+
+            <p class="transfer-message" id="send-message" role="alert"></p>
+
+            <div class="transfer-actions">
+                <button type="button" class="service-button orange" id="send-button" disabled>
+                    <span class="button-icon button-icon-in" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+                    </span>
+                    <span class="button-label">Envoyer</span>
+                    <span class="button-icon button-icon-out" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Progression de l'envoi. -->
+        <div class="send-progress" data-step="progress" hidden>
+            <div class="progress-code" aria-label="Code"><span id="progress-code">----</span></div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+                <span class="progress-fill" id="progress-fill"></span>
+            </div>
+            <div class="progress-stats">
+                <span id="progress-percent">0 %</span>
+                <span id="progress-speed">—</span>
+                <span id="progress-eta"></span>
+            </div>
+            <p class="progress-file" id="progress-file"></p>
+            <button type="button" class="text-button" id="cancel-button">Annuler</button>
+        </div>
+
+        <!-- Envoi terminé. -->
+        <div class="send-done" data-step="done" hidden>
+            <p class="done-label">Fichiers disponibles avec le code</p>
+            <div class="done-code" id="done-code">----</div>
+            <p class="done-timer">Expire dans <strong id="done-countdown">30:00</strong></p>
+            <p class="done-summary" id="done-summary"></p>
+            <button type="button" class="text-button" id="new-send">Nouvel envoi</button>
+        </div>
+    </section>
+
+    <!-- RECEVOIR ----------------------------------------------------------->
+    <section class="transfer-card transfer-card-narrow" id="panel-receive" role="tabpanel" aria-labelledby="tab-receive" hidden>
+        <div class="receive-entry">
+            <h2 class="transfer-step transfer-step-center">Entrez le code</h2>
+            <div class="code-entry" id="receive-code" data-label="Code de réception"></div>
+            <p class="transfer-message" id="receive-message" role="alert"></p>
+        </div>
+
+        <div class="receive-result" id="receive-result" hidden>
+            <p class="done-timer">Expire dans <strong id="receive-countdown">--:--</strong></p>
+            <ul class="file-list file-list-download" id="download-list"></ul>
+            <div class="transfer-actions">
+                <button type="button" class="service-button orange" id="download-all">
+                    <span class="button-icon button-icon-in" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+                    </span>
+                    <span class="button-label">Tout</span>
+                    <span class="button-icon button-icon-out" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+                    </span>
+                </button>
+            </div>
+            <button type="button" class="text-button" id="other-code">Autre code</button>
+        </div>
+    </section>
+</main>
+<script type="module" src="JS/transfert.js"></script>
+<script type="module" src="JS/fft-ocean.ts"></script>
+</body>
+</html>

@@ -34,6 +34,10 @@ Grand Ouest Normandie, Ifs) et je l'ai ensuite continué comme projet personnel.
 - ✨ **Récit « À propos ».** Pendant le défilement, un nuage d'environ
   1 600 points devient le logo Proxmox, puis un nuage, un cadenas et une nappe
   d'océan. Les points fuient le curseur.
+- 📦 **Pathfile, transfert de fichiers.** On dépose jusqu'à 20 Go avec un code à
+  4 chiffres (clavier ou pavé à la souris) ; le destinataire le tape pour
+  récupérer les fichiers pendant 30 min. Envoi en flux, téléchargement servi par
+  nginx, accès réservé aux IP françaises.
 - ♿ **Accessible et sobre.** Le site respecte `prefers-reduced-motion`, son
   contenu reste lisible sans JavaScript, et les animations s'arrêtent hors de
   l'écran ou quand la fenêtre perd le focus.
@@ -60,6 +64,7 @@ fft-ocean/                            Moteur WebGPU : caméra, réglages, shader
 JS/                                   Moniteur, récit, apparitions au défilement
 CSS/                                  Styles partagés
 scripts/                              Favicons et déploiement serveur
+server/transfert/                     Service Pathfile (Python), configs nginx et systemd
 ```
 
 ## Déploiement

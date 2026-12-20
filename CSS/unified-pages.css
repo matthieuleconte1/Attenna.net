@@ -123,6 +123,30 @@ body.site-page {
     box-shadow: 0 0 18px rgba(255, 255, 255, 0.8);
 }
 
+/* Bouton Transfert : les deux flèches s'écartent à l'interaction. */
+.transfer-circle {
+    margin-right: 0;
+}
+
+.transfer-circle path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.transfer-circle:hover .transfer-icon-up,
+.transfer-circle[aria-current="page"] .transfer-icon-up {
+    transform: translateY(-2px);
+}
+
+.transfer-circle:hover .transfer-icon-down,
+.transfer-circle[aria-current="page"] .transfer-icon-down {
+    transform: translateY(2px);
+}
+
 /* Bouton WireGuard : les morceaux du pictogramme se séparent à l'interaction. */
 .vpn-circle {
     display: inline-flex;

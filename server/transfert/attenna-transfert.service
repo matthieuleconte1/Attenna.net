@@ -1,0 +1,26 @@
+[Unit]
+Description=Attenna.net - transfert de fichiers par code a 4 chiffres
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/attenna-transfert/transfert.py
+User=www-data
+Group=www-data
+Environment=TRANSFERT_STORAGE=/var/lib/attenna-transfert
+Environment=TRANSFERT_MAX_FILE_GB=20
+Environment=TRANSFERT_MAX_TOTAL_GB=21
+StateDirectory=attenna-transfert
+StateDirectoryMode=0750
+CacheDirectory=attenna-transfert
+Environment=TRANSFERT_COUNTRIES=FR
+Restart=always
+RestartSec=2
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/attenna-transfert /var/cache/attenna-transfert
+
+[Install]
+WantedBy=multi-user.target

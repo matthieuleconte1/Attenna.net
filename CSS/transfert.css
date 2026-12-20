@@ -1,0 +1,716 @@
+/*
+ * Page Transfert : surfaces vitrées de unified-pages.css, accent orange du site,
+ * code à 4 chiffres saisi au clavier ou au pavé numérique à la souris.
+ */
+
+.transfer-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.transfer-page .page-hero {
+    margin-bottom: clamp(20px, 4vh, 40px);
+}
+
+/* --- Bascule Envoyer / Recevoir ------------------------------------------ */
+
+.transfer-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(340px, 100%);
+    margin-bottom: 22px;
+    padding: 5px;
+    border: 1px solid var(--site-border);
+    border-radius: 999px;
+    background: var(--site-glass-strong);
+    backdrop-filter: blur(22px) saturate(130%);
+    -webkit-backdrop-filter: blur(22px) saturate(130%);
+    animation: cardRise 0.8s var(--site-ease) 0.1s backwards;
+}
+
+.transfer-switch button {
+    position: relative;
+    z-index: 1;
+    height: 46px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--site-muted);
+    background: none;
+    cursor: pointer;
+    font: 700 17px "Red Hat Display", sans-serif;
+    transition: color 300ms ease;
+}
+
+.transfer-switch button[aria-selected="true"] {
+    color: #ffffff;
+}
+
+.transfer-switch button:focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 2px;
+}
+
+.transfer-switch-thumb {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc(50% - 5px);
+    border-radius: 999px;
+    background: var(--site-accent);
+    box-shadow: 0 8px 20px rgba(237, 106, 12, 0.35);
+    transition: transform 450ms var(--site-ease);
+}
+
+.transfer-switch[data-mode="receive"] .transfer-switch-thumb {
+    transform: translateX(100%);
+}
+
+/* --- Carte ---------------------------------------------------------------- */
+
+.transfer-card {
+    box-sizing: border-box;
+    width: min(880px, 100%);
+    padding: clamp(22px, 4vw, 40px);
+    border: 1px solid var(--site-border);
+    border-radius: var(--site-radius);
+    background: var(--site-glass-strong);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.46);
+    backdrop-filter: blur(22px) saturate(130%);
+    -webkit-backdrop-filter: blur(22px) saturate(130%);
+    animation: cardRise 0.8s var(--site-ease) 0.2s backwards;
+}
+
+.transfer-card[hidden],
+.transfer-card [hidden] {
+    display: none !important;
+}
+
+.transfer-card-narrow {
+    width: min(460px, 100%);
+}
+
+.transfer-columns {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(24px, 4vw, 48px);
+}
+
+.transfer-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.transfer-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    color: #ffffff;
+    font: 600 18px "Zalando Sans Expanded", "Red Hat Display", sans-serif;
+}
+
+.transfer-step span {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    color: #ffffff;
+    background: rgba(237, 106, 12, 0.2);
+    border: 1px solid rgba(237, 106, 12, 0.6);
+    font-size: 13px;
+}
+
+.transfer-step-center {
+    justify-content: center;
+}
+
+/* --- Zone de dépôt -------------------------------------------------------- */
+
+.dropzone {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 200px;
+    padding: 24px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.025);
+    cursor: pointer;
+    text-align: center;
+    transition:
+        border-color 250ms ease,
+        background-color 250ms ease,
+        transform 300ms var(--site-ease);
+}
+
+.dropzone input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.dropzone:hover,
+.dropzone:focus-within {
+    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.045);
+}
+
+.dropzone.dragging {
+    border-color: var(--site-accent);
+    background: rgba(237, 106, 12, 0.08);
+    transform: scale(1.015);
+}
+
+.dropzone.has-files {
+    flex: 0;
+    min-height: 92px;
+    flex-direction: row;
+    gap: 14px;
+}
+
+.dropzone.has-files .dropzone-hint {
+    display: none;
+}
+
+.dropzone svg {
+    width: 38px;
+    height: 38px;
+    fill: none;
+    stroke: var(--site-accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 300ms var(--site-ease);
+}
+
+.dropzone.has-files svg {
+    width: 26px;
+    height: 26px;
+}
+
+.dropzone:hover svg,
+.dropzone.dragging svg {
+    transform: translateY(-3px);
+}
+
+.dropzone-title {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.dropzone-hint {
+    color: var(--site-muted);
+    font-size: 15px;
+}
+
+/* --- Liste de fichiers ---------------------------------------------------- */
+
+.file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 260px;
+    margin: 12px 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.file-list:empty {
+    display: none;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 6px 0 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 15px;
+    animation: fileIn 350ms var(--site-ease) backwards;
+}
+
+@keyframes fileIn {
+    from { opacity: 0; transform: translateY(6px); }
+}
+
+.file-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: #ffffff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-size {
+    color: var(--site-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.file-remove {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--site-muted);
+    background: none;
+    cursor: pointer;
+    transition: color 200ms ease, background-color 200ms ease;
+}
+
+.file-remove:hover {
+    color: #ffffff;
+    background: rgba(255, 108, 103, 0.18);
+}
+
+.file-remove svg,
+.file-download svg,
+.text-button svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.file-list-download {
+    max-height: 320px;
+    margin: 0 0 6px;
+}
+
+.file-list-download .file-item {
+    padding: 0;
+}
+
+.file-download {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 16px;
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 200ms ease;
+}
+
+.file-download svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: var(--site-accent);
+}
+
+.file-download:hover {
+    background: rgba(237, 106, 12, 0.14);
+}
+
+/* --- Saisie du code ------------------------------------------------------- */
+
+.code-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.code-slots {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 58px);
+    gap: 10px;
+    cursor: text;
+}
+
+/* Le vrai champ recouvre les cases : clavier physique et clavier mobile. */
+.code-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    color: transparent;
+    background: transparent;
+    caret-color: transparent;
+    font-size: 16px;
+    cursor: text;
+}
+
+.code-slot {
+    display: grid;
+    place-items: center;
+    height: 70px;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.04);
+    font: 600 34px "Zalando Sans Expanded", "Red Hat Display", sans-serif;
+    font-variant-numeric: tabular-nums;
+    transition:
+        border-color 200ms ease,
+        background-color 200ms ease,
+        box-shadow 200ms ease;
+}
+
+.code-slot.filled {
+    border-color: rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.code-slot.current {
+    border-color: var(--site-accent);
+    box-shadow: 0 0 0 4px rgba(237, 106, 12, 0.18);
+}
+
+.code-slot.pop {
+    animation: slotPop 260ms var(--site-ease);
+}
+
+@keyframes slotPop {
+    40% { transform: scale(1.1); }
+}
+
+.code-entry.success .code-slot {
+    border-color: rgba(120, 221, 139, 0.6);
+    background: rgba(120, 221, 139, 0.08);
+}
+
+.code-entry.loading .code-slot {
+    animation: slotPulse 900ms ease-in-out infinite alternate;
+}
+
+.code-entry.loading .code-slot:nth-child(3) { animation-delay: 120ms; }
+.code-entry.loading .code-slot:nth-child(4) { animation-delay: 240ms; }
+.code-entry.loading .code-slot:nth-child(5) { animation-delay: 360ms; }
+
+@keyframes slotPulse {
+    to { border-color: var(--site-accent); }
+}
+
+.code-entry.shake .code-slots {
+    animation: codeShake 420ms ease;
+}
+
+.code-entry.shake .code-slot {
+    border-color: rgba(255, 108, 103, 0.7);
+}
+
+@keyframes codeShake {
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+}
+
+/* Pavé numérique à la souris. */
+.code-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    gap: 8px;
+}
+
+.code-key {
+    display: grid;
+    place-items: center;
+    height: 52px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    font: 600 21px "Red Hat Display", sans-serif;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        transform 160ms var(--site-ease);
+}
+
+.code-key:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.11);
+}
+
+.code-key:active {
+    transform: scale(0.94);
+    background: rgba(237, 106, 12, 0.3);
+}
+
+.code-key.hit {
+    animation: keyHit 300ms ease;
+}
+
+@keyframes keyHit {
+    from { background-color: rgba(237, 106, 12, 0.45); }
+}
+
+.code-key-muted {
+    color: var(--site-muted);
+    font-size: 17px;
+}
+
+.code-key svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.code-key:focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 2px;
+}
+
+.code-entry.locked .code-key {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* --- Textes et actions ---------------------------------------------------- */
+
+.text-button {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--site-muted);
+    background: none;
+    cursor: pointer;
+    font: 600 15px "Red Hat Display", sans-serif;
+    transition: color 200ms ease, background-color 200ms ease;
+}
+
+.text-button:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.transfer-message {
+    min-height: 1.4em;
+    margin: 14px 0 0;
+    color: #ff8a85;
+    font-size: 15px;
+    text-align: center;
+}
+
+.transfer-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.transfer-page .service-button:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* --- Progression ---------------------------------------------------------- */
+
+.send-progress,
+.send-done {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0;
+    text-align: center;
+}
+
+.progress-code,
+.done-code {
+    color: #ffffff;
+    font: 600 clamp(56px, 11vw, 96px) "Zalando Sans Expanded", "Red Hat Display", sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+    line-height: 1;
+}
+
+.progress-code {
+    margin-bottom: 30px;
+    color: rgba(255, 255, 255, 0.35);
+    font-size: clamp(40px, 7vw, 60px);
+}
+
+.progress-track {
+    position: relative;
+    width: min(560px, 100%);
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.progress-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #ed6a0c, #ff9a4d);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms linear;
+}
+
+.progress-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    animation: progressShine 1.4s linear infinite;
+}
+
+@keyframes progressShine {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+
+.progress-stats {
+    display: flex;
+    gap: 22px;
+    margin-top: 14px;
+    color: #ffffff;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-stats span + span {
+    color: var(--site-muted);
+}
+
+.progress-file {
+    max-width: 100%;
+    margin: 10px 0 0;
+    overflow: hidden;
+    color: var(--site-muted);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.done-label {
+    margin: 0 0 14px;
+    color: var(--site-muted);
+}
+
+.done-code {
+    color: var(--site-accent);
+    animation: doneIn 700ms var(--site-ease) backwards;
+}
+
+@keyframes doneIn {
+    from { opacity: 0; transform: scale(0.85); filter: blur(8px); }
+}
+
+.done-timer {
+    margin: 18px 0 0;
+    color: var(--site-body);
+    text-align: center;
+}
+
+.done-timer strong {
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.done-summary {
+    margin: 6px 0 0;
+    color: var(--site-muted);
+    font-size: 15px;
+}
+
+.receive-result .done-timer {
+    margin: 22px 0 14px;
+}
+
+.receive-result {
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Accès refusé (hors de France) ------------------------------------- */
+
+.transfer-blocked {
+    margin: 0 0 22px;
+    padding: 14px 22px;
+    border: 1px solid rgba(255, 108, 103, 0.45);
+    border-radius: 16px;
+    color: #ffb3b0;
+    background: rgba(255, 108, 103, 0.1);
+    text-align: center;
+}
+
+.is-blocked .transfer-switch,
+.is-blocked .transfer-card {
+    opacity: 0.35;
+    filter: grayscale(1);
+}
+
+/* --- Petits écrans ------------------------------------------------------- */
+
+@media (max-width: 760px) {
+    .transfer-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .dropzone {
+        min-height: 150px;
+    }
+
+    .code-slots {
+        grid-template-columns: repeat(4, 54px);
+    }
+
+    .code-slot {
+        height: 64px;
+    }
+
+    .code-pad {
+        grid-template-columns: repeat(3, 66px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .transfer-switch-thumb,
+    .dropzone,
+    .progress-fill {
+        transition: none;
+    }
+
+    .progress-fill::after,
+    .code-slot.pop,
+    .code-key.hit,
+    .done-code,
+    .file-item,
+    .code-entry.loading .code-slot,
+    .code-entry.shake .code-slots {
+        animation: none;
+    }
+}
