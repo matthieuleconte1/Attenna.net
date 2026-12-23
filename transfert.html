@@ -72,7 +72,7 @@
         <div class="send-compose" data-step="compose">
             <div class="transfer-columns">
                 <div class="transfer-col">
-                    <h2 class="transfer-step"><span>1</span>Fichiers</h2>
+                    <h2 class="transfer-step"><span>1</span>Fichiers ou texte</h2>
                     <label class="dropzone" id="dropzone">
                         <input type="file" id="file-input" multiple>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg>
@@ -80,6 +80,7 @@
                         <span class="dropzone-hint">ou cliquez pour choisir · 20 Go max</span>
                     </label>
                     <ul class="file-list" id="file-list" aria-live="polite"></ul>
+                    <textarea class="text-entry" id="text-input" rows="4" aria-label="Texte à partager" placeholder="Écrivez ou collez du texte" spellcheck="false" autocomplete="off"></textarea>
                 </div>
 
                 <div class="transfer-col">
@@ -124,7 +125,7 @@
 
         <!-- Envoi terminé. -->
         <div class="send-done" data-step="done" hidden>
-            <p class="done-label">Fichiers disponibles avec le code</p>
+            <p class="done-label">Disponible avec le code</p>
             <div class="done-code" id="done-code">----</div>
             <p class="done-timer">Expire dans <strong id="done-countdown">30:00</strong></p>
             <p class="done-summary" id="done-summary"></p>
@@ -142,6 +143,10 @@
 
         <div class="receive-result" id="receive-result" hidden>
             <p class="done-timer">Expire dans <strong id="receive-countdown">--:--</strong></p>
+            <div class="received-text" id="received-text" hidden>
+                <pre id="received-text-content" tabindex="0" aria-label="Texte reçu"></pre>
+                <button type="button" class="copy-button" id="copy-text">Copier le texte</button>
+            </div>
             <ul class="file-list file-list-download" id="download-list"></ul>
             <div class="transfer-actions">
                 <button type="button" class="service-button orange" id="download-all">

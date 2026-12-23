@@ -34,9 +34,9 @@ Grand Ouest Normandie, Ifs) et je l'ai ensuite continué comme projet personnel.
 - ✨ **Récit « À propos ».** Pendant le défilement, un nuage d'environ
   1 600 points devient le logo Proxmox, puis un nuage, un cadenas et une nappe
   d'océan. Les points fuient le curseur.
-- 📦 **Pathfile, transfert de fichiers.** On dépose jusqu'à 20 Go avec un code à
+- 📦 **Pathfile, transfert de fichiers.** On dépose jusqu'à 20 Go ou un texte avec un code à
   4 chiffres (clavier ou pavé à la souris) ; le destinataire le tape pour
-  récupérer les fichiers pendant 30 min. Envoi en flux, téléchargement servi par
+  récupérer les fichiers ou copier le texte pendant 30 min. Envoi en flux, téléchargement servi par
   nginx, accès réservé aux IP françaises.
 - ♿ **Accessible et sobre.** Le site respecte `prefers-reduced-motion`, son
   contenu reste lisible sans JavaScript, et les animations s'arrêtent hors de

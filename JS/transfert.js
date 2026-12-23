@@ -2,16 +2,20 @@
  * Transfert de fichiers par code à 4 chiffres.
  * Envoi : réservation du code, puis chaque fichier part en flux (PUT) avec suivi
  * de progression. Réception : le code liste les fichiers, nginx les sert.
+ * Un texte partagé voyage comme un fichier au nom réservé (TEXT_NAME) : la page de
+ * réception le reconnaît et l'affiche au lieu de le proposer au téléchargement.
  */
 const API = "/api/transfert";
 const MAX_BYTES = 20 * 1024 ** 3; // 20 Go par envoi, comme le serveur
+const TEXT_NAME = "Texte Pathfile.txt";
+const MAX_TEXT_BYTES = 1024 ** 2; // au-delà, un fichier est plus adapté
 
 const $ = (id) => document.getElementById(id);
 
 // --- Utilitaires -----------------------------------------------------------
 
 function formatSize(bytes) {
-    if (bytes < 1024) return `${bytes} o`;
+    if (bytes < 1024) return `${Math.round(bytes)} o`;
     const units = ["Ko", "Mo", "Go", "To"];
     let value = bytes / 1024;
     let unit = 0;
@@ -185,6 +189,8 @@ tabs.forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mo
 
 // Chiffres tapés hors du champ : redirigés vers le code visible.
 document.addEventListener("keydown", (event) => {
+    // Dans la zone de texte, Entrée va à la ligne ; Ctrl/Cmd + Entrée envoie.
+    if (event.target === textInput && !(event.key === "Enter" && (event.metaKey || event.ctrlKey))) return;
     if (event.key === "Enter" && mode === "send" && sendStep === "compose" && !sendButton.disabled) {
         sendButton.click();
         return;
@@ -203,6 +209,7 @@ document.addEventListener("keydown", (event) => {
 const fileInput = $("file-input");
 const dropzone = $("dropzone");
 const fileList = $("file-list");
+const textInput = $("text-input");
 const sendButton = $("send-button");
 const sendMessage = $("send-message");
 let files = [];
@@ -218,11 +225,36 @@ function showSendStep(step) {
     panels.send.querySelectorAll("[data-step]").forEach((el) => { el.hidden = el.dataset.step !== step; });
 }
 
-function updateSendState() {
-    const tooBig = files.reduce((sum, f) => sum + f.size, 0) > MAX_BYTES;
-    sendMessage.textContent = tooBig ? "20 Go maximum par envoi." : "";
-    sendButton.disabled = tooBig || files.length === 0 || sendCode.value.length !== 4;
+/** Le texte saisi, sous forme de fichier (null si la zone est vide). */
+function textFile() {
+    return textInput.value.trim() ? new File([textInput.value], TEXT_NAME, { type: "text/plain" }) : null;
 }
+
+function updateSendState() {
+    const text = textFile();
+    let problem = "";
+    if (text && text.size > MAX_TEXT_BYTES) problem = "Texte trop long (1 Mo maximum) : envoyez-le en fichier.";
+    else if (files.reduce((sum, f) => sum + f.size, text?.size ?? 0) > MAX_BYTES) problem = "20 Go maximum par envoi.";
+    sendMessage.textContent = problem;
+    sendButton.disabled = Boolean(problem) || (files.length === 0 && !text) || sendCode.value.length !== 4;
+}
+
+textInput.addEventListener("input", updateSendState);
+
+// Coller n'importe où : des fichiers rejoignent la liste, du texte va dans la zone.
+document.addEventListener("paste", (event) => {
+    if (mode !== "send" || sendStep !== "compose") return;
+    const pastedText = event.clipboardData.getData("text/plain");
+    if (event.clipboardData.files.length && !pastedText) {
+        event.preventDefault();
+        addFiles(event.clipboardData.files);
+    } else if (pastedText && event.target !== textInput && event.target !== sendCode.input) {
+        event.preventDefault();
+        textInput.focus();
+        textInput.setRangeText(pastedText, textInput.selectionStart, textInput.selectionEnd, "end");
+        updateSendState();
+    }
+});
 
 function renderFiles() {
     fileList.replaceChildren(...files.map((file, index) => {
@@ -275,8 +307,12 @@ fileInput.addEventListener("change", () => {
 }));
 dropzone.addEventListener("drop", (event) => addFiles(event.dataTransfer.files));
 // Dépôt n'importe où sur la page en mode envoi.
-document.addEventListener("dragover", (event) => event.preventDefault());
+document.addEventListener("dragover", (event) => {
+    if (event.target === textInput && !event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+});
 document.addEventListener("drop", (event) => {
+    if (event.target === textInput && !event.dataTransfer.files.length) return; // texte glissé
     event.preventDefault();
     if (mode === "send" && sendStep === "compose" && !dropzone.contains(event.target)) addFiles(event.dataTransfer.files);
 });
@@ -332,7 +368,9 @@ sendButton.addEventListener("click", async () => {
     $("progress-code").textContent = reservation.code;
     showSendStep("progress");
 
-    const total = files.reduce((sum, f) => sum + f.size, 0) || 1;
+    const text = textFile();
+    const items = text ? [text, ...files] : files;
+    const total = items.reduce((sum, f) => sum + f.size, 0) || 1;
     const started = performance.now();
     let doneBytes = 0;
     let speed = 0;
@@ -357,8 +395,9 @@ sendButton.addEventListener("click", async () => {
     };
 
     try {
-        for (const [index, file] of files.entries()) {
-            $("progress-file").textContent = files.length > 1 ? `${index + 1}/${files.length} · ${file.name}` : file.name;
+        for (const [index, file] of items.entries()) {
+            const label = file === text ? "Texte" : file.name;
+            $("progress-file").textContent = items.length > 1 ? `${index + 1}/${items.length} · ${label}` : label;
             last = await uploadFile(reservation.token, file, (loaded) => update(doneBytes + loaded));
             doneBytes += file.size;
             update(doneBytes);
@@ -374,11 +413,13 @@ sendButton.addEventListener("click", async () => {
 
     const seconds = (performance.now() - started) / 1000;
     $("done-code").textContent = reservation.code;
-    $("done-summary").textContent = `${files.length} fichier${files.length > 1 ? "s" : ""} · ${formatSize(doneBytes)} en ${seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)} s (${formatSize(doneBytes / Math.max(seconds, 0.001))}/s)`;
+    const contents = [text && "Texte", files.length && `${files.length} fichier${files.length > 1 ? "s" : ""}`].filter(Boolean).join(" + ");
+    // Pour un texte seul, le débit n'a pas de sens.
+    $("done-summary").textContent = !files.length ? `${contents} · ${formatSize(doneBytes)}` : `${contents} · ${formatSize(doneBytes)} en ${seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)} s (${formatSize(doneBytes / Math.max(seconds, 0.001))}/s)`;
     showSendStep("done");
     stopSendCountdown?.();
     stopSendCountdown = startCountdown($("done-countdown"), last.expires, last.now, () => {
-        $("done-summary").textContent = "Le code a expiré, les fichiers ont été effacés.";
+        $("done-summary").textContent = "Le code a expiré, le contenu a été effacé.";
     });
 });
 
@@ -390,6 +431,7 @@ $("cancel-button").addEventListener("click", () => {
 $("new-send").addEventListener("click", () => {
     stopSendCountdown?.();
     files = [];
+    textInput.value = "";
     renderFiles();
     sendCode.clear();
     updateSendState();
@@ -407,6 +449,9 @@ const downloadList = $("download-list");
 let stopReceiveCountdown = null;
 let receivedFiles = [];
 let receivedCodeValue = "";
+const copyButton = $("copy-text");
+const COPY_LABEL = copyButton.textContent;
+let copyTimer = 0;
 
 const receiveCode = createCodeEntry(receiveRoot, {
     onChange: () => { receiveMessage.textContent = ""; },
@@ -423,7 +468,7 @@ async function lookup(code) {
         if (!response.ok) throw new Error(await readError(response));
         const data = await response.json();
         if (!data.files.length) throw new Error("L'envoi est encore en cours, réessayez dans un instant.");
-        showReceived(data);
+        await showReceived(data);
     } catch (error) {
         receiveMessage.textContent = error.message === "Failed to fetch" ? "Serveur injoignable." : error.message;
         receiveCode.shake();
@@ -438,11 +483,28 @@ function downloadUrl(code, id) {
     return `${API}/${code}/${encodeURIComponent(id)}`;
 }
 
-function showReceived(data) {
-    receivedFiles = data.files;
+/** Contenu du texte partagé, ou null s'il n'y en a pas (ou s'il est illisible). */
+async function fetchText(code, file) {
+    if (!file) return null;
+    try {
+        const response = await fetch(downloadUrl(code, file.id), { cache: "no-store" });
+        return response.ok ? await response.text() : null;
+    } catch {
+        return null;
+    }
+}
+
+async function showReceived(data) {
+    const textEntry = data.files.find((file) => file.name === TEXT_NAME && file.size <= MAX_TEXT_BYTES);
+    const text = await fetchText(data.code, textEntry);
+    // Texte illisible : il reste proposé au téléchargement comme un fichier.
+    receivedFiles = text === null ? data.files : data.files.filter((file) => file !== textEntry);
+    $("received-text-content").textContent = text ?? "";
+    $("received-text").hidden = text === null;
+    copyButton.textContent = COPY_LABEL;
     receivedCodeValue = data.code;
     receiveRoot.classList.add("success");
-    downloadList.replaceChildren(...data.files.map((file) => {
+    downloadList.replaceChildren(...receivedFiles.map((file) => {
         const item = document.createElement("li");
         item.className = "file-item";
         const link = document.createElement("a");
@@ -460,7 +522,7 @@ function showReceived(data) {
         item.append(link);
         return item;
     }));
-    $("download-all").hidden = data.files.length < 2;
+    $("download-all").hidden = receivedFiles.length < 2;
     receiveResult.hidden = false;
     stopReceiveCountdown?.();
     stopReceiveCountdown = startCountdown($("receive-countdown"), data.expires, data.now, () => {
@@ -477,6 +539,19 @@ function resetReceive() {
     receiveCode.clear();
     receiveMessage.textContent = "";
 }
+
+copyButton.addEventListener("click", async () => {
+    const content = $("received-text-content");
+    try {
+        await navigator.clipboard.writeText(content.textContent);
+        copyButton.textContent = "Copié";
+    } catch {
+        getSelection().selectAllChildren(content); // presse-papiers refusé : tout est sélectionné
+        copyButton.textContent = "Texte sélectionné, copiez-le";
+    }
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { copyButton.textContent = COPY_LABEL; }, 1800);
+});
 
 $("download-all").addEventListener("click", async () => {
     // Un téléchargement à la fois, espacés, pour ne pas être bloqué par le navigateur.
